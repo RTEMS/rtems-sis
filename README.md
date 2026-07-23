@@ -27,4 +27,5 @@ option only improves timing accuracy, it does not affect simulation behaviour.
 The optimization level defaults to -O2 and can be changed with
 --enable-optimization=LEVEL.
 
-The manual is `sis.md`.
+The manual is in [doc/](doc/README.md). It is Markdown and needs no rendering
+step.
