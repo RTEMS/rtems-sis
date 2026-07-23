@@ -1,0 +1,50 @@
+version = 1
+
+# Files without a comment header of their own
+
+[[annotations]]
+path = "README.md"
+SPDX-FileCopyrightText = ["2019 Jiri Gaisler", "2024 Amar Takhar", "2026 embedded brains GmbH & Co. KG"]
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ".gitignore"
+SPDX-FileCopyrightText = ["2019 Jiri Gaisler", "2026 embedded brains GmbH & Co. KG"]
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = "CODEOWNERS"
+SPDX-FileCopyrightText = "2024 Amar Takhar"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ".gitlab/gitlab-ci.yml"
+SPDX-FileCopyrightText = "2025 Amar Takhar"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ["rv32.dts", "rv32dtb.h"]
+SPDX-FileCopyrightText = "2020 Jiri Gaisler"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = "sis.md"
+SPDX-FileCopyrightText = "2026 Jiri Gaisler"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Copies of antirez/linenoise with a license header but no SPDX tag
+
+[[annotations]]
+path = "linenoise.c"
+SPDX-FileCopyrightText = ["2010-2016 Salvatore Sanfilippo", "2010-2013 Pieter Noordhuis"]
+SPDX-License-Identifier = "BSD-2-Clause"
+
+[[annotations]]
+path = "linenoise.h"
+SPDX-FileCopyrightText = ["2010-2014 Salvatore Sanfilippo", "2010-2013 Pieter Noordhuis"]
+SPDX-License-Identifier = "BSD-2-Clause"
+
+[[annotations]]
+path = [".clang-format", ".clang-format-ignore", "uv.lock"]
+SPDX-FileCopyrightText = "2026 embedded brains GmbH & Co. KG"
+SPDX-License-Identifier = "BSD-2-Clause"
