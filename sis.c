@@ -303,8 +303,9 @@ main (int argc, char **argv)
 	  " GR740/LEON4 emulation enabled, %d cpus online, delta %d clocks\n",
 	  ncpu, delta);
       ms = &gr740;
+      /* The usual GR740 hardware configuration runs at 250 MHz */
       if (!freq)
-	freq = 50;
+	freq = 250;
       break;
     case CPU_RISCV:
       //      if (delta == 50)        delta = 25;   // 25 clock delta works
