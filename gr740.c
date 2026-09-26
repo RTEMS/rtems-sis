@@ -43,6 +43,15 @@
 /* APB registers */
 #define APBSTART 0xFF900000
 
+/*
+ * These are the reset values of the interrupt map fields, see GR740-UM-DS,
+ * section 21.3.19.
+ */
+static const uint8_t irqmap_reset[32] = { 0,  1,  2,  3,  4,  5,  6,  7,
+					  8,  9,  10, 11, 12, 13, 14, 15,
+					  16, 17, 18, 19, 20, 21, 22, 23,
+					  24, 25, 26, 27, 28, 29, 30, 31 };
+
 /* Memory exception waitstates.  */
 #define MEM_EX_WS 1
 
@@ -59,6 +68,8 @@ init_sim (void)
 
   if (irqmp_extirq < 0)
     irqmp_extirq = 10;
+  irqmp_irqmap = 32;
+  irqmp_irqmap_reset = irqmap_reset;
 
   for (i = 0; i < NCPU; i++)
     grlib_ahbm_add (&leon3s, 0);

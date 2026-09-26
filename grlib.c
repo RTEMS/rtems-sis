@@ -4,6 +4,8 @@
  *
  * SIS, SPARC instruction simulator. Copyright (C) 2014 Jiri Gaisler
  *
+ * Copyright (C) 2021-2023, 2026 embedded brains GmbH & Co. KG
+ *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms of the GNU General Public License as published by the Free
  * Software Foundation; either version 3 of the License, or (at your option)
@@ -376,23 +378,25 @@ const struct grlib_ipcore apbmst = { apbmst_init, apbmst_reset, apbmst_read,
 
 /* ------------------- IRQMP -----------------------*/
 
-#define IRQMP_IPR      0x04
-#define IRQMP_IFR      0x08
-#define IRQMP_ICR      0x0C
-#define IRQMP_ISR      0x10
-#define IRQMP_IBR      0x14
-#define IRQMP_IMR      0x40
-#define IRQMP_IMR1     0x44
-#define IRQMP_IMR2     0x48
-#define IRQMP_IMR3     0x4C
-#define IRQMP_IFR0     0x80
-#define IRQMP_IFR1     0x84
-#define IRQMP_IFR2     0x88
-#define IRQMP_IFR3     0x8C
-#define IRQMP_PEXTACK0 0xC0
-#define IRQMP_PEXTACK1 0xC4
-#define IRQMP_PEXTACK2 0xC8
-#define IRQMP_PEXTACK3 0xCC
+#define IRQMP_IPR	   0x04
+#define IRQMP_IFR	   0x08
+#define IRQMP_ICR	   0x0C
+#define IRQMP_ISR	   0x10
+#define IRQMP_IBR	   0x14
+#define IRQMP_IMR	   0x40
+#define IRQMP_IMR1	   0x44
+#define IRQMP_IMR2	   0x48
+#define IRQMP_IMR3	   0x4C
+#define IRQMP_IFR0	   0x80
+#define IRQMP_IFR1	   0x84
+#define IRQMP_IFR2	   0x88
+#define IRQMP_IFR3	   0x8C
+#define IRQMP_PEXTACK0	   0xC0
+#define IRQMP_PEXTACK1	   0xC4
+#define IRQMP_PEXTACK2	   0xC8
+#define IRQMP_PEXTACK3	   0xCC
+#define IRQMP_IRQMAP	   0x300
+#define IRQMP_BUS_LINE_MAX 64
 
 static void irqmp_intack (int level, int cpu);
 static void chk_irq (void);
@@ -404,6 +408,7 @@ static uint32 irqmp_ibr;
 static uint32 irqmp_imr[NCPU];
 static uint32 irqmp_ifr[NCPU];
 static uint32 irqmp_pextack[NCPU];
+static uint8_t irqmp_map[IRQMP_BUS_LINE_MAX];
 
 /* Mask with the supported interrupts */
 static uint32 irqmp_mask;
@@ -413,6 +418,18 @@ static uint32 irqmp_mask;
  * if -1 use the default value of the CPU).
  */
 int irqmp_extirq = -1;
+
+/*
+ * This is the count of bus interrupt lines in the interrupt map registers.  A
+ * zero value disables the interrupt map.
+ */
+int irqmp_irqmap;
+
+/*
+ * These are the reset values of the interrupt map fields, one for each bus
+ * interrupt line.
+ */
+const uint8_t *irqmp_irqmap_reset;
 
 static void
 irqmp_init (void)
@@ -442,6 +459,9 @@ irqmp_reset (void)
       irqmp_ifr[i] = 0;
       irqmp_pextack[i] = 0;
     }
+
+  for (i = 0; i < irqmp_irqmap; i++)
+    irqmp_map[i] = irqmp_irqmap_reset[i];
 }
 
 static void
@@ -519,6 +539,16 @@ grlib_set_irq (int32 level)
 {
   int i;
 
+  if (irqmp_irqmap)
+    {
+      if (level >= irqmp_irqmap)
+	return;
+
+      level = irqmp_map[level];
+      if (level == 0)
+	return;
+    }
+
   if ((irqmp_ibr >> level) & 1)
     for (i = 0; i < ncpu; i++)
       irqmp_ifr[i] |= (1 << level);
@@ -532,7 +562,8 @@ irqmp_read (uint32 addr, uint32 *data)
 {
   int i;
 
-  switch (addr & 0xfff)
+  addr &= 0xfff;
+  switch (addr)
     {
     case IRQMP_IPR: /* 0x04 */
       *data = irqmp_ipr;
@@ -601,7 +632,14 @@ irqmp_read (uint32 addr, uint32 *data)
       break;
 
     default:
-      *data = 0;
+      if (addr >= IRQMP_IRQMAP && addr < IRQMP_IRQMAP + irqmp_irqmap)
+	{
+	  i = (addr - IRQMP_IRQMAP) & ~3;
+	  *data = (irqmp_map[i] << 24) | (irqmp_map[i + 1] << 16) |
+		  (irqmp_map[i + 2] << 8) | irqmp_map[i + 3];
+	}
+      else
+	*data = 0;
     }
 }
 
@@ -610,7 +648,8 @@ irqmp_write (uint32 addr, uint32 *data, uint32 size)
 {
   int i;
 
-  switch (addr & 0xfff)
+  addr &= 0xfff;
+  switch (addr)
     {
 
     case IRQMP_IPR: /* 0x04 */
@@ -689,6 +728,17 @@ irqmp_write (uint32 addr, uint32 *data, uint32 size)
       irqmp_ifr[3] = *data & 0xfffe;
       chk_irq ();
       break;
+
+    default:
+      if (addr >= IRQMP_IRQMAP && addr < IRQMP_IRQMAP + irqmp_irqmap)
+	{
+	  /* The IRQ(A)MP stores each map field modulo 32.  */
+	  i = (addr - IRQMP_IRQMAP) & ~3;
+	  irqmp_map[i] = (*data >> 24) & 0x1f;
+	  irqmp_map[i + 1] = (*data >> 16) & 0x1f;
+	  irqmp_map[i + 2] = (*data >> 8) & 0x1f;
+	  irqmp_map[i + 3] = *data & 0x1f;
+	}
     }
 }
 

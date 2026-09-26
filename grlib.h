@@ -101,6 +101,8 @@ extern void grlib_apb_add (const struct grlib_ipcore *core, int irq,
 extern int grlib_read (uint32 addr, uint32 *data);
 extern int grlib_write (uint32 addr, uint32 *data, uint32 sz);
 extern void grlib_set_irq (int32 level);
+extern int irqmp_irqmap;
+extern const uint8_t *irqmp_irqmap_reset;
 extern void grlib_store_bytes (char *mem, uint32 waddr, uint32 *data,
 			       int32 sz);
 extern void grlib_boot_init (void);
