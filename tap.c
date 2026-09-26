@@ -1,5 +1,3 @@
-/* Based on Documentation/networking/tuntap.txt */
-
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
@@ -27,6 +25,36 @@ static int tun_fd, nread, br_socket_fd;
 static int br_add_interface (const char *bridge, const char *dev);
 static void sis_tap_poll (int32 arg);
 
+/*
+ * The device carries Ethernet frames without a packet information prefix.
+ * The kernel selects the interface name and returns it in ifr.
+ */
+static int
+tap_create (void)
+{
+  int tap;
+
+  tap = open ("/dev/net/tun", O_RDWR);
+  if (tap < 0)
+    {
+      printf ("Cannot open TUN/TAP dev\n");
+      return tap;
+    }
+
+  memset (&ifr, 0, sizeof (ifr));
+  ifr.ifr_flags = IFF_TAP | IFF_NO_PI;
+  err = ioctl (tap, TUNSETIFF, &ifr);
+  if (err < 0)
+    {
+      printf ("ERR: Could not ioctl tun: %s\n", strerror (errno));
+      close (tap);
+      return err;
+    }
+
+  snprintf (dev, sizeof (dev), "%s", ifr.ifr_name);
+  return tap;
+}
+
 int
 sis_tap_init (long unsigned emac)
 {
@@ -34,30 +62,9 @@ sis_tap_init (long unsigned emac)
   long unsigned xmac, xmac2;
   if (fd)
     return 1;
-  if ((fd = open ("/dev/net/tun", O_RDWR)) < 0)
-    {
-      printf ("Cannot open TUN/TAP dev\n");
-      return 0;
-    }
-
-  memset (&ifr, 0, sizeof (ifr));
-
-  /* Flags: IFF_TUN   - TUN device (no Ethernet headers)
-   *        IFF_TAP   - TAP device
-   *
-   *        IFF_NO_PI - Do not provide packet information
-   */
-
-  ifr.ifr_flags = IFF_TAP | IFF_NO_PI;
-
-  if ((err = ioctl (fd, TUNSETIFF, (void *) &ifr)) < 0)
-    {
-      printf ("ERR: Could not ioctl tun: %s\n", strerror (errno));
-      close (fd);
-      return 0;
-    }
-
-  strcpy (dev, ifr.ifr_name);
+  fd = tap_create ();
+  if (fd < 0)
+    return 0;
 
   sockfd = socket (PF_PACKET, SOCK_RAW, htons (ETH_P_ALL));
 
