@@ -532,7 +532,7 @@ irqmp_read (uint32 addr, uint32 *data)
 {
   int i;
 
-  switch (addr & 0xff)
+  switch (addr & 0xfff)
     {
     case IRQMP_IPR: /* 0x04 */
       *data = irqmp_ipr;
@@ -610,7 +610,7 @@ irqmp_write (uint32 addr, uint32 *data, uint32 size)
 {
   int i;
 
-  switch (addr & 0xff)
+  switch (addr & 0xfff)
     {
 
     case IRQMP_IPR: /* 0x04 */
