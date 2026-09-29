@@ -384,17 +384,8 @@ const struct grlib_ipcore apbmst = { apbmst_init, apbmst_reset, apbmst_read,
 #define IRQMP_ISR	   0x10
 #define IRQMP_IBR	   0x14
 #define IRQMP_IMR	   0x40
-#define IRQMP_IMR1	   0x44
-#define IRQMP_IMR2	   0x48
-#define IRQMP_IMR3	   0x4C
 #define IRQMP_IFR0	   0x80
-#define IRQMP_IFR1	   0x84
-#define IRQMP_IFR2	   0x88
-#define IRQMP_IFR3	   0x8C
 #define IRQMP_PEXTACK0	   0xC0
-#define IRQMP_PEXTACK1	   0xC4
-#define IRQMP_PEXTACK2	   0xC8
-#define IRQMP_PEXTACK3	   0xCC
 #define IRQMP_IRQMAP	   0x300
 #define IRQMP_BUS_LINE_MAX 64
 
@@ -583,56 +574,14 @@ irqmp_read (uint32 addr, uint32 *data)
       *data = irqmp_ibr;
       break;
 
-    case IRQMP_IMR: /* 0x40 */
-      *data = irqmp_imr[0];
-      break;
-
-    case IRQMP_IMR1: /* 0x44 */
-      *data = irqmp_imr[1];
-      break;
-
-    case IRQMP_IMR2: /* 0x48 */
-      *data = irqmp_imr[2];
-      break;
-
-    case IRQMP_IMR3: /* 0x4C */
-      *data = irqmp_imr[3];
-      break;
-
-    case IRQMP_IFR0: /* 0x80 */
-      *data = irqmp_ifr[0];
-      break;
-
-    case IRQMP_IFR1: /* 0x84 */
-      *data = irqmp_ifr[1];
-      break;
-
-    case IRQMP_IFR2: /* 0x88 */
-      *data = irqmp_ifr[2];
-      break;
-
-    case IRQMP_IFR3: /* 0x8C */
-      *data = irqmp_ifr[3];
-      break;
-
-    case IRQMP_PEXTACK0: /* 0xC0 */
-      *data = irqmp_pextack[0];
-      break;
-
-    case IRQMP_PEXTACK1: /* 0xC4 */
-      *data = irqmp_pextack[1];
-      break;
-
-    case IRQMP_PEXTACK2: /* 0xC8 */
-      *data = irqmp_pextack[2];
-      break;
-
-    case IRQMP_PEXTACK3: /* 0xCC */
-      *data = irqmp_pextack[3];
-      break;
-
     default:
-      if (addr >= IRQMP_IRQMAP && addr < IRQMP_IRQMAP + irqmp_irqmap)
+      if (addr >= IRQMP_IMR && addr < IRQMP_IMR + 4 * NCPU)
+	*data = irqmp_imr[(addr - IRQMP_IMR) / 4];
+      else if (addr >= IRQMP_IFR0 && addr < IRQMP_IFR0 + 4 * NCPU)
+	*data = irqmp_ifr[(addr - IRQMP_IFR0) / 4];
+      else if (addr >= IRQMP_PEXTACK0 && addr < IRQMP_PEXTACK0 + 4 * NCPU)
+	*data = irqmp_pextack[(addr - IRQMP_PEXTACK0) / 4];
+      else if (addr >= IRQMP_IRQMAP && addr < IRQMP_IRQMAP + irqmp_irqmap)
 	{
 	  i = (addr - IRQMP_IRQMAP) & ~3;
 	  *data = (irqmp_map[i] << 24) | (irqmp_map[i + 1] << 16) |
@@ -689,48 +638,18 @@ irqmp_write (uint32 addr, uint32 *data, uint32 size)
       irqmp_ibr = *data & 0xfffe;
       break;
 
-    case IRQMP_IMR: /* 0x40 */
-      irqmp_imr[0] = *data & irqmp_mask;
-      chk_irq ();
-      break;
-
-    case IRQMP_IMR1: /* 0x44 */
-      irqmp_imr[1] = *data & irqmp_mask;
-      chk_irq ();
-      break;
-
-    case IRQMP_IMR2: /* 0x48 */
-      irqmp_imr[2] = *data & irqmp_mask;
-      chk_irq ();
-      break;
-
-    case IRQMP_IMR3: /* 0x4C */
-      irqmp_imr[3] = *data & irqmp_mask;
-      chk_irq ();
-      break;
-
-    case IRQMP_IFR0: /* 0x80 */
-      irqmp_ifr[0] = *data & 0xfffe;
-      chk_irq ();
-      break;
-
-    case IRQMP_IFR1: /* 0x84 */
-      irqmp_ifr[1] = *data & 0xfffe;
-      chk_irq ();
-      break;
-
-    case IRQMP_IFR2: /* 0x88 */
-      irqmp_ifr[2] = *data & 0xfffe;
-      chk_irq ();
-      break;
-
-    case IRQMP_IFR3: /* 0x8C */
-      irqmp_ifr[3] = *data & 0xfffe;
-      chk_irq ();
-      break;
-
     default:
-      if (addr >= IRQMP_IRQMAP && addr < IRQMP_IRQMAP + irqmp_irqmap)
+      if (addr >= IRQMP_IMR && addr < IRQMP_IMR + 4 * NCPU)
+	{
+	  irqmp_imr[(addr - IRQMP_IMR) / 4] = *data & irqmp_mask;
+	  chk_irq ();
+	}
+      else if (addr >= IRQMP_IFR0 && addr < IRQMP_IFR0 + 4 * NCPU)
+	{
+	  irqmp_ifr[(addr - IRQMP_IFR0) / 4] = *data & 0xfffe;
+	  chk_irq ();
+	}
+      else if (addr >= IRQMP_IRQMAP && addr < IRQMP_IRQMAP + irqmp_irqmap)
 	{
 	  /* The IRQ(A)MP stores each map field modulo 32.  */
 	  i = (addr - IRQMP_IRQMAP) & ~3;

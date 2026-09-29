@@ -30,4 +30,4 @@ RISC-V (RV32IMACFD) processor with GRLIB peripherals
 **`RV32`**\
 RISC-V (RV32IMACFD) processor with CLINT and ns16550 UART
 
-The LEON3/4 and RISC-V emulation supports SMP with up to four processor cores.
+The LEON3/4 and RISC-V emulation supports SMP with up to eight processor cores.

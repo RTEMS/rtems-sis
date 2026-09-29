@@ -45,7 +45,7 @@
 #define WPW_MAX 256
 
 /* Maximum number of cpus */
-#define NCPU 4
+#define NCPU 8
 
 /* size of simulated memory */
 #define ROM_MASK     (ROM_SIZE - 1)

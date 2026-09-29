@@ -91,7 +91,7 @@ Connect the tap device used for networking to the host *bridge*. Typical values
 are br0 or lxcbr0. Requires running SIS with sudo/root.
 
 **`-m cores`**\
-Enable the number of *cores* (2 - 4) in a leon3 or RISC-V multi-processor
+Enable the number of *cores* (2 - 8) in a leon3 or RISC-V multi-processor
 system.
 
 **`-uart1 device`**\

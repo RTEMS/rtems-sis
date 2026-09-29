@@ -67,7 +67,7 @@ sis_usage ()
 	  "networking to <bridge>. Requires running as sudo/root.\n");
   printf ("                          Typical values are br0 or lxcbr0.\n");
   printf ("  [-m <cores>]         -> Set number of <cores> in Leon3 or "
-	  "RISC-V. <cores> can range from 2 to 4\n");
+	  "RISC-V. <cores> can range from 2 to 8\n");
   printf ("  [-uart1 <device>]    -> Connect UART1 (serial port) of the "
 	  "simulator to <device>. stdin/stdout is set as default.\n");
   printf ("  [-uart2 <device>]    -> Connect UART2 (serial port) of the "
