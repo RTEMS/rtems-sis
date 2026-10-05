@@ -2064,7 +2064,7 @@ sparc_execute_trap (struct pstate *sregs)
       sregs->tbr = (sregs->tbr & 0xfffff000) | (sregs->trap << 4);
       sregs->trap = 0;
       sregs->psr &= ~PSR_ET;
-      sregs->psr |= ((sregs->psr & PSR_S) >> 1);
+      sregs->psr = (sregs->psr & ~PSR_PS) | ((sregs->psr & PSR_S) >> 1);
       sregs->psr =
 	  (((sregs->psr & PSR_CWP) - 1) & 0x7) | (sregs->psr & ~PSR_CWP);
       cwp = ((sregs->psr & PSR_CWP) << 4);
