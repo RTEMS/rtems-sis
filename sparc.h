@@ -39,10 +39,15 @@
 #define T_MUL  5
 #define T_DIV  35
 
-#define FSR_QNE	    0x2000
-#define FP_EXE_MODE 0
-#define FP_EXC_PE   1
-#define FP_EXC_MODE 2
+#define FSR_QNE 0x2000
+#define FSR_NS	0x400000
+
+/* The fields of the FSR which a load leaves unchanged */
+#define FSR_RO_ERC32 0x7FF000
+#define FSR_RO_LEON  0x3FF000
+#define FP_EXE_MODE  0
+#define FP_EXC_PE    1
+#define FP_EXC_MODE  2
 
 #define FBA   8
 #define FBN   0

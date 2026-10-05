@@ -24,6 +24,12 @@
 #include <stdio.h>
 #include <ctype.h>
 #include <fenv.h>
+#ifdef __SSE__
+#include <xmmintrin.h>
+
+/* The denormals-are-zero flag of the host MXCSR */
+#define MXCSR_DAZ 0x0040
+#endif
 #include "sparc.h"
 
 static int fpexec (uint32 op3, uint32 rd, uint32 rs1, uint32 rs2,
@@ -174,6 +180,7 @@ sparc_dispatch_instruction (struct pstate *sregs)
 
   uint32 cwp, op, op2, op3, asi, rd, cond, rs1, rs2;
   uint32 ldep, icc, *rdd, data;
+  uint32 mask;
   int32 operand1, operand2, result, eicc, new_cwp;
   int32 pc, npc, address, ws, mexc, fcc, annul;
   uint32 ddata[2];
@@ -1295,7 +1302,11 @@ sparc_dispatch_instruction (struct pstate *sregs)
 	    }
 	  else
 	    {
-	      sregs->fsr = (sregs->fsr & 0x7FF000) | (data & ~0x7FF000);
+	      if (cputype != CPU_ERC32)
+		mask = FSR_RO_LEON;
+	      else
+		mask = FSR_RO_ERC32;
+	      sregs->fsr = (sregs->fsr & mask) | (data & ~mask);
 	      sparc_set_fsr (sregs->fsr);
 	    }
 	  break;
@@ -1671,10 +1682,61 @@ isnansd (double *d)
   return (isnan (*d) && (!(((*(unsigned long int *) d) >> 51) & 1)));
 }
 
+/*
+ * In the nonstandard mode, FSR[NS] is one.  The GRFPU then treats a
+ * denormalized operand of an arithmetic or a conversion operation as a
+ * zero.  A compare, a move, a negate and an absolute value operation handle
+ * a denormalized operand in both modes.
+ */
+static int
+sparc_begin_nonstandard (struct pstate *sregs, uint32 opf)
+{
+#ifdef __SSE__
+  unsigned int csr;
+
+  if (cputype == CPU_ERC32 || (sregs->fsr & FSR_NS) == 0)
+    return 0;
+
+  switch (opf)
+    {
+    case FABSs:
+    case FCMPs:
+    case FCMPEs:
+    case FCMPd:
+    case FCMPEd:
+    case FMOVs:
+    case FNEGs:
+      return 0;
+    default:
+      break;
+    }
+
+  csr = _mm_getcsr ();
+  _mm_setcsr (csr | MXCSR_DAZ);
+  return 1;
+#else
+  (void) sregs;
+  (void) opf;
+  return 0;
+#endif
+}
+
+static void
+sparc_end_nonstandard (int daz)
+{
+#ifdef __SSE__
+  if (daz)
+    _mm_setcsr (_mm_getcsr () & ~MXCSR_DAZ);
+#else
+  (void) daz;
+#endif
+}
+
 static int
 fpexec (uint32 op3, uint32 rd, uint32 rs1, uint32 rs2, struct pstate *sregs)
 {
   uint32 opf, tem, accex;
+  int daz;
   int32 fcc = 0;
   uint32 ldadj;
   int fcmpexc = 0;
@@ -1740,6 +1802,7 @@ fpexec (uint32 op3, uint32 rd, uint32 rs1, uint32 rs2, struct pstate *sregs)
   sregs->ftime = sregs->simtime + sregs->hold + sregs->fhold;
 
   clear_accex ();
+  daz = sparc_begin_nonstandard (sregs, opf);
 
   switch (opf)
     {
@@ -1934,6 +1997,7 @@ fpexec (uint32 op3, uint32 rd, uint32 rs1, uint32 rs2, struct pstate *sregs)
     }
 #endif
 
+  sparc_end_nonstandard (daz);
   accex = sparc_get_accex () | fcmpexc;
 
   if (sregs->fpstate == FP_EXC_PE)
