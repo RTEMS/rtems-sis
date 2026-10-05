@@ -102,6 +102,20 @@
 #define TRAP_DEXC  9
 #define TRAP_TAG   10
 #define TRAP_DIV0  0x2a
+#define TRAP_CPDIS 0x24
+
+/* The op3 values of the coprocessor operate instructions */
+#define SPARC_CPOP1 0x36
+#define SPARC_CPOP2 0x37
+
+/* The op3 values of the coprocessor load and store instructions */
+#define SPARC_LDC   0x30
+#define SPARC_LDCSR 0x31
+#define SPARC_LDDC  0x33
+#define SPARC_STC   0x34
+#define SPARC_STCSR 0x35
+#define SPARC_STDCQ 0x36
+#define SPARC_STDC  0x37
 
 #define FSR_TT	   0x1C000
 #define FP_IEEE	   0x04000

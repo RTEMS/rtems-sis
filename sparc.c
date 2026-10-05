@@ -1004,6 +1004,12 @@ sparc_dispatch_instruction (struct pstate *sregs)
 		}
 	      break;
 
+	    case SPARC_CPOP1:
+	    case SPARC_CPOP2:
+	      /* No coprocessor is present, so PSR[EC] is zero */
+	      sregs->trap = TRAP_CPDIS;
+	      break;
+
 	    default:
 	      sregs->trap = TRAP_UNIMP;
 	      break;
@@ -1581,6 +1587,17 @@ sparc_dispatch_instruction (struct pstate *sregs)
 #if defined(STAT) || defined(ENABLE_L1CACHE)
 	  sregs->nload++;
 #endif
+	  break;
+
+	case SPARC_LDC:
+	case SPARC_LDCSR:
+	case SPARC_LDDC:
+	case SPARC_STC:
+	case SPARC_STCSR:
+	case SPARC_STDCQ:
+	case SPARC_STDC:
+	  /* No coprocessor is present, so PSR[EC] is zero */
+	  sregs->trap = TRAP_CPDIS;
 	  break;
 
 	default:
