@@ -1242,6 +1242,8 @@ run_sim_un (struct pstate *sregs, uint64 icount, int dis)
 	}
       if (sregs->simtime >= ebase.evtime)
 	advance_time (sregs->simtime);
+      else
+	ebase.simtime = sregs->simtime;
       if (ctrl_c)
 	{
 	  icount = 0;
