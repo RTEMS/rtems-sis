@@ -158,7 +158,7 @@ sparc_set_fsr (uint32 fsr)
   fsr >>= 30;
   switch (fsr)
     {
-    case 0:
+    default: /* 0 */
       fround = FE_TONEAREST;
       break;
     case 1:
@@ -276,7 +276,7 @@ sparc_dispatch_instruction (struct pstate *sregs)
 	    case BICC_BN:
 	      eicc = 0;
 	      break;
-	    case BICC_BE:
+	    default: /* BICC_BE */
 	      eicc = ICC_Z;
 	      break;
 	    case BICC_BLE:
@@ -403,7 +403,7 @@ sparc_dispatch_instruction (struct pstate *sregs)
 	      if (sregs->inst & 0x20000000)
 		annul = 1;
 	      break;
-	    case FBE:
+	    default: /* FBE */
 	      eicc = !(fcc != FCC_E);
 	      break;
 	    case FBUE:
@@ -474,7 +474,7 @@ sparc_dispatch_instruction (struct pstate *sregs)
 	}
       break;
 
-    case 2:
+    default: /* 2 */
       if ((op3 >> 1) == 0x1a)
 	{
 	  if (!((sregs->psr & PSR_EF) && FP_PRES))
@@ -522,7 +522,7 @@ sparc_dispatch_instruction (struct pstate *sregs)
 		case BICC_BVS:
 		  eicc = ICC_V;
 		  break;
-		case BICC_BA:
+		default: /* BICC_BA */
 		  eicc = 1;
 		  break;
 		case BICC_BNE:
@@ -1631,10 +1631,6 @@ sparc_dispatch_instruction (struct pstate *sregs)
 	    }
 	}
 #endif
-      break;
-
-    default:
-      sregs->trap = TRAP_UNIMP;
       break;
     }
   sregs->g[0] = 0;
