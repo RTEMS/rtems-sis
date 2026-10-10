@@ -933,7 +933,12 @@ event (void (*cfunc) (int32), int32 arg, uint64 delta)
       return;
     }
   ev1 = &ebase.eq;
-  delta += ebase.simtime;
+
+  /* An event beyond the end of time lands at the end of time */
+  if (delta > UINT64_MAX - ebase.simtime)
+    delta = UINT64_MAX;
+  else
+    delta += ebase.simtime;
   while ((ev1->nxt != NULL) && (ev1->nxt->time <= delta))
     {
       ev1 = ev1->nxt;
