@@ -2113,7 +2113,7 @@ sparc_execute_trap (struct pstate *sregs)
 	}
 
       /* Increase simulator time and add some jitter */
-      sregs->icnt = TRAP_C + (sregs->ninst ^ sregs->simtime) & 0x7;
+      sregs->icnt = TRAP_C + trap_jitter (sregs);
     }
 
   return 0;

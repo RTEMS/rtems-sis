@@ -174,6 +174,8 @@ struct pstate
   uint64 l1dmiss;
 
   uint32 sp[NWIN];
+
+  uint32 jitter; /* State of the trap entry jitter */
 };
 
 struct evcell
@@ -338,6 +340,7 @@ extern void rt_sync ();
 
 /* exec.c */
 extern void init_regs (struct pstate *sregs);
+extern uint32 trap_jitter (struct pstate *sregs);
 extern void mul64 (uint32 n1, uint32 n2, uint32 *result_hi, uint32 *result_lo,
 		   int msigned);
 extern void div64 (uint32 n1_hi, uint32 n1_low, uint32 n2, uint32 *result,

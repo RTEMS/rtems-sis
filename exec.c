@@ -120,6 +120,18 @@ clear_accex ()
   feclearexcept (FE_ALL_EXCEPT);
 }
 
+/*
+ * Return a jitter of 0 to 7 clocks for the trap entry cost.  The sequence is
+ * deterministic and independent of the simulated time and of the instruction
+ * count.
+ */
+uint32
+trap_jitter (struct pstate *sregs)
+{
+  sregs->jitter = sregs->jitter * 1103515245 + 12345;
+  return (sregs->jitter >> 16) & 0x7;
+}
+
 void
 init_regs (struct pstate *sregs)
 {
