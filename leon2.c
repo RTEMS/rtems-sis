@@ -388,7 +388,7 @@ apb_write (uint32 addr, uint32 data)
       break;
 
     case IRQCTRL_IMR: /* 0x240 */
-      irqctrl_imr = data & 0x7ffe;
+      irqctrl_imr = data & 0xfffe;
       chk_irq ();
       break;
 
