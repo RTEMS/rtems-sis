@@ -155,7 +155,7 @@ memory_write (uint32 addr, uint32 *data, int32 sz, int32 *ws)
     }
   else if ((addr >= ROM_START) && (addr < ROM_END))
     {
-      grlib_store_bytes (romb, addr, data, sz);
+      grlib_store_bytes (romb, addr & ROM_MASK, data, sz);
       return 0;
     }
   else
