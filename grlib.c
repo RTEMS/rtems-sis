@@ -424,7 +424,7 @@ irqmp_init (void)
       sregs[i].intack = irqmp_intack;
     }
 
-  if (irqmp_extirq)
+  if (irqmp_extirq > 0)
     irqmp_mask = 0xfffffffe;
   else
     irqmp_mask = 0x0000fffe;
