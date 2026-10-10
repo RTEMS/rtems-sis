@@ -973,7 +973,8 @@ remove_event (void (*cfunc) (int32), int32 arg)
 	  evdel->nxt = ebase.freeq;
 	  ebase.freeq = evdel;
 	}
-      ev1 = ev1->nxt;
+      else
+	ev1 = ev1->nxt;
     }
   ebase.evtime = ebase.eq.nxt->time;
 }
