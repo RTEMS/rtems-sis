@@ -232,6 +232,7 @@ struct estate
   uint32 bend;	   /* cpu big endian */
   uint32 cpu;	   /* cpu type from elf file */
   uint32 arch;	   /* cpu arch from elf file */
+  uint32 xlen;	   /* RISC-V register width from elf file */
 };
 
 extern const struct cpu_arch *arch;

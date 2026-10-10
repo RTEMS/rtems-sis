@@ -29,48 +29,116 @@
 #endif
 #include <elf.h>
 #include <ctype.h>
+#include <inttypes.h>
 #include "sis.h"
+
+/* The fields of an ELF32 or ELF64 file which the loader reads */
+
+struct elf_header
+{
+  uint32 e_machine;
+  uint64 e_entry;
+  uint64 e_phoff;
+  uint32 e_phentsize;
+  uint32 e_phnum;
+};
+
+struct elf_phdr
+{
+  uint32 p_type;
+  uint64 p_offset;
+  uint64 p_paddr;
+  uint64 p_filesz;
+};
 
 struct elf_file
 {
   FILE *fp;
-  Elf32_Ehdr ehdr;
+  struct elf_header ehdr;
   int arch;
   int cpu;
   int bswap;
+  int class64;
 };
 
 static struct elf_file efile;
 
+static uint16
+elf_16 (uint16 x)
+{
+  return efile.bswap ? SWAP_UINT16 (x) : x;
+}
+
+static uint32
+elf_32 (uint32 x)
+{
+  return efile.bswap ? SWAP_UINT32 (x) : x;
+}
+
+static uint64
+elf_64 (uint64 x)
+{
+  if (efile.bswap)
+    return ((uint64) SWAP_UINT32 ((uint32) x) << 32) |
+	   SWAP_UINT32 ((uint32) (x >> 32));
+  return x;
+}
+
 static int
 read_elf_header (FILE *fp)
 {
-  Elf32_Ehdr ehdr;
+  unsigned char ident[EI_NIDENT];
+  struct elf_header ehdr;
 
   fseek (fp, 0, SEEK_SET);
-  if (fread (&ehdr, sizeof (ehdr), 1, fp) != 1)
+  if (fread (ident, sizeof (ident), 1, fp) != 1)
     {
       return (-1);
     }
   efile.fp = fp;
 
-  if ((ehdr.e_ident[EI_MAG0] != 0x7f) ||
-      strncmp ((char *) &ehdr.e_ident[EI_MAG1], "ELF", 3) != 0)
+  if ((ident[EI_MAG0] != 0x7f) ||
+      strncmp ((char *) &ident[EI_MAG1], "ELF", 3) != 0)
     {
       return (-1);
     }
 #ifdef HOST_LITTLE_ENDIAN
-  efile.bswap = (ehdr.e_ident[EI_DATA] == ELFDATA2MSB);
+  efile.bswap = (ident[EI_DATA] == ELFDATA2MSB);
 #else
-  efile.bswap = (ehdr.e_ident[EI_DATA] == ELFDATA2LSB);
+  efile.bswap = (ident[EI_DATA] == ELFDATA2LSB);
 #endif
-  if (efile.bswap)
+
+  fseek (fp, 0, SEEK_SET);
+  if (ident[EI_CLASS] == ELFCLASS64)
     {
-      ehdr.e_entry = SWAP_UINT32 (ehdr.e_entry);
-      ehdr.e_phoff = SWAP_UINT32 (ehdr.e_phoff);
-      ehdr.e_phnum = SWAP_UINT16 (ehdr.e_phnum);
-      ehdr.e_phentsize = SWAP_UINT16 (ehdr.e_phentsize);
-      ehdr.e_machine = SWAP_UINT16 (ehdr.e_machine);
+      Elf64_Ehdr e;
+
+      if (fread (&e, sizeof (e), 1, fp) != 1)
+	return (-1);
+      efile.class64 = 1;
+      ehdr.e_machine = elf_16 (e.e_machine);
+      ehdr.e_entry = elf_64 (e.e_entry);
+      ehdr.e_phoff = elf_64 (e.e_phoff);
+      ehdr.e_phentsize = elf_16 (e.e_phentsize);
+      ehdr.e_phnum = elf_16 (e.e_phnum);
+    }
+  else if (ident[EI_CLASS] == ELFCLASS32)
+    {
+      Elf32_Ehdr e;
+
+      if (fread (&e, sizeof (e), 1, fp) != 1)
+	return (-1);
+      efile.class64 = 0;
+      ehdr.e_machine = elf_16 (e.e_machine);
+      ehdr.e_entry = elf_32 (e.e_entry);
+      ehdr.e_phoff = elf_32 (e.e_phoff);
+      ehdr.e_phentsize = elf_16 (e.e_phentsize);
+      ehdr.e_phnum = elf_16 (e.e_phnum);
+    }
+  else
+    {
+      printf ("Unknown ELF class (%d)\n", ident[EI_CLASS]);
+      return (-1);
     }
 
   switch (ehdr.e_machine)
@@ -100,22 +168,64 @@ read_elf_header (FILE *fp)
       return (-1);
     }
 
-  if (ehdr.e_ident[EI_CLASS] != 1)
+  /* Only a RISC-V executable may be an ELF64 file */
+  if (efile.class64 && (efile.arch != CPU_RISCV))
     {
       printf ("Only 32-bit ELF supported!\n");
       return (-1);
     }
+
+  /* The simulated physical address space has 32 bits */
+  if (ehdr.e_entry >> 32)
+    {
+      printf ("Entry point 0x%" PRIx64 " out of range\n", ehdr.e_entry);
+      return (-1);
+    }
+
   efile.ehdr = ehdr;
   ebase.cpu = efile.cpu;
   ebase.arch = efile.arch;
+  ebase.xlen = efile.class64 ? 64 : 32;
   return (ehdr.e_entry);
+}
+
+static int
+read_elf_phdr (uint32 i, struct elf_phdr *ph)
+{
+  struct elf_header *ehdr = &efile.ehdr;
+  FILE *fp = efile.fp;
+
+  fseek (fp, ehdr->e_phoff + (i * ehdr->e_phentsize), SEEK_SET);
+  if (efile.class64)
+    {
+      Elf64_Phdr p;
+
+      if (fread (&p, sizeof (p), 1, fp) != 1)
+	return (-1);
+      ph->p_type = elf_32 (p.p_type);
+      ph->p_offset = elf_64 (p.p_offset);
+      ph->p_paddr = elf_64 (p.p_paddr);
+      ph->p_filesz = elf_64 (p.p_filesz);
+    }
+  else
+    {
+      Elf32_Phdr p;
+
+      if (fread (&p, sizeof (p), 1, fp) != 1)
+	return (-1);
+      ph->p_type = elf_32 (p.p_type);
+      ph->p_offset = elf_32 (p.p_offset);
+      ph->p_paddr = elf_32 (p.p_paddr);
+      ph->p_filesz = elf_32 (p.p_filesz);
+    }
+  return 0;
 }
 
 static int
 read_elf_body ()
 {
-  Elf32_Ehdr ehdr = efile.ehdr;
-  Elf32_Phdr ph;
+  struct elf_header ehdr = efile.ehdr;
+  struct elf_phdr ph;
   char *mem = NULL;
   int res = -1;
   uint32 *memw, i, j, words;
@@ -124,25 +234,23 @@ read_elf_body ()
 
   for (i = 0; i < ehdr.e_phnum; i++)
     {
-      fseek (fp, ehdr.e_phoff + (i * ehdr.e_phentsize), SEEK_SET);
-      if (fread (&ph, sizeof (ph), 1, fp) != 1)
+      if (read_elf_phdr (i, &ph) != 0)
 	{
 	  goto out;
-	}
-      if (bswap)
-	{
-	  ph.p_type = SWAP_UINT32 (ph.p_type);
-	  ph.p_offset = SWAP_UINT32 (ph.p_offset);
-	  ph.p_paddr = SWAP_UINT32 (ph.p_paddr);
-	  ph.p_filesz = SWAP_UINT32 (ph.p_filesz);
 	}
 
       if ((ph.p_type != PT_LOAD) || (ph.p_filesz == 0))
 	continue;
 
+      if ((ph.p_paddr >> 32) || ((ph.p_paddr + ph.p_filesz) >> 32))
+	{
+	  printf ("segment: %d at 0x%" PRIx64 " out of range\n", i,
+		  ph.p_paddr);
+	  goto out;
+	}
       if (sis_verbose)
-	printf ("segment: %d at 0x%x, size %d bytes\n", i, ph.p_paddr,
-		ph.p_filesz);
+	printf ("segment: %d at 0x%x, size %d bytes\n", i, (uint32) ph.p_paddr,
+		(uint32) ph.p_filesz);
 
       /* Zeros pad the last word of the segment */
       words = (ph.p_filesz + 3) / 4;
@@ -160,7 +268,7 @@ read_elf_body ()
       if (bswap)
 	for (j = 0; j < words; j++)
 	  memw[j] = SWAP_UINT32 (memw[j]);
-      ms->sis_memory_write (ph.p_paddr, mem, words * 4);
+      ms->sis_memory_write ((uint32) ph.p_paddr, mem, words * 4);
       free (mem);
       mem = NULL;
     }
