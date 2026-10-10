@@ -822,13 +822,10 @@ gpt_ctrl_write (uint32 val, int i)
       /* Reload.  */
       gpt_counter[i] = gpt_reload[i];
     }
-  if (val & 1)
-    {
-      gpt_ctrl[i] = val & 0xb;
-      remove_event (gpt_intr, i);
-      gpt_add_intr (i);
-    }
-  gpt_ctrl[i] = val & 0xb;
+  /* IP stays set unless the write clears it */
+  gpt_ctrl[i] = (val & 0xb) | (gpt_ctrl[i] & 0x10);
+  remove_event (gpt_intr, i);
+  gpt_add_intr (i);
 
   if (val & 0x10)
     {
@@ -908,6 +905,7 @@ gpt_write (uint32 addr, uint32 *data, uint32 sz)
 
   switch (addr & 0xff)
     {
+    case GPTIMER_SCALER: /* 0x00 */
     case GPTIMER_SCLOAD: /* 0x04 */
       gpt_scaler_set (*data);
       break;
