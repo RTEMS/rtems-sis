@@ -256,7 +256,7 @@ elf_load (char *fname, int load)
 	printf ("File read error\n");
       else
 	printf (" Loaded %s, entry 0x%08x\n", fname, res);
-      fclose (efile.fp);
     }
+  fclose (fp);
   return res;
 }
