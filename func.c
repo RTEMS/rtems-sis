@@ -389,8 +389,8 @@ exec_cmd (const char *cmd)
 	  if ((cmd1 = strtok (NULL, " \t\n\r")) != NULL)
 	    {
 	      cpu = VAL (cmd1);
-	      if (cpu > NCPU)
-		cpu = NCPU;
+	      if (cpu >= NCPU)
+		cpu = NCPU - 1;
 	    }
 	  printf ("active cpu: %d\n", cpu);
 	}
@@ -409,8 +409,10 @@ exec_cmd (const char *cmd)
 	  if ((cmd1 = strtok (NULL, " \t\n\r")) != NULL)
 	    daddr = VAL (cmd1);
 	  if ((cmd2 = strtok (NULL, " \t\n\r")) != NULL)
-	    len = VAL (cmd2);
-	  ms->sis_memory_write (daddr, (char *) &len, 4);
+	    {
+	      len = VAL (cmd2);
+	      ms->sis_memory_write (daddr, (char *) &len, 4);
+	    }
 	}
       else if (strncmp (cmd1, "perf", clen) == 0)
 	{
