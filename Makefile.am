@@ -17,8 +17,3 @@ EXTRA_DIST = elf.h grlib.h linenoise.h riscv.h sis.h sparc.h rv32dtb.h
 rv32dtb.h: $(abs_srcdir)/rv32.dts
 	dtc -O dtb $(abs_srcdir)/rv32.dts -o rv32.dtb
 	xxd --include rv32.dtb > rv32dtb.h
-
-info_TEXINFOS = sis.texi
-
-.PHONY: v
-v:	version.texi

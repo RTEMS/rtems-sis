@@ -16,7 +16,7 @@ followed by
 To build a PDF version of the manual, do
 
   ```shell
-  make sis.pdf.
+  pandoc -s sis.md sis.pdf
   ```
 
 To enable emulation of an L1 cache, run configure with --enable-l1cache. This option
