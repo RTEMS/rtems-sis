@@ -2245,7 +2245,7 @@ riscv_set_rega (struct pstate *sregs, char *reg, uint32 rval)
       printf ("%s = %d (0x%08x)\n", reg, rval, rval);
       break;
     case 1:
-      printf ("no such regiser: %s\n", reg);
+      printf ("no such register: %s\n", reg);
       break;
     case 2:
       printf ("cannot set x0\n");

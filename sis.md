@@ -93,7 +93,7 @@ previous commands. For more details, see the readline documentation.
 | **`cont [<count>]`** | Continue execution at present position, optionally for *count* instructions. |
 | **`dis [<addr>] [<count>]`** | Disassemble [*count*] instructions at address [*addr*]. Default values for *count* is 16 and *addr* is the present program counter. |
 | **`echo <string>`** | Print *string* to the simulator window. | | **`float`** | Print the FPU registers |
-| **`gdb [<port>]`** | Start the gdb server interface. Default port is 1234, but can be overriden using the *port* argument. `gdb` should be started with `target extended-remote localhost:1234`. |
+| **`gdb [<port>]`** | Start the gdb server interface. Default port is 1234, but can be overridden using the *port* argument. `gdb` should be started with `target extended-remote localhost:1234`. |
 | **`go <address> [<count>]`** | Set pc to *address* and resume execution. If *count* is given, `sis` will stop after *count* instructions have been executed. |
 | **`help`** | Print a small help menu for the SIS commands. |
 | **`hist [<trace_length>]`** | Enable the instruction trace buffer. The *trace_length* last executed instructions will be placed in the trace buffer. A `hist` command without a *trace_length* will display the trace buffer. Specifying a zero trace length will disable the trace buffer. |

@@ -207,7 +207,7 @@ previous commands.  For more details, see the readline documentation.
 
 'gdb [PORT]'
      Start the gdb server interface.  Default port is 1234, but can be
-     overriden using the PORT argument.  'gdb' should be started with
+     overridden using the PORT argument.  'gdb' should be started with
      'target extended-remote localhost:1234'.
 
 'go ADDRESS [COUNT]'

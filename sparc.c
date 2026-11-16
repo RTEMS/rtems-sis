@@ -173,7 +173,7 @@ sparc_dispatch_instruction (struct pstate *sregs)
 
 #ifdef LOAD_DEL
 
-      /* Check if load dependecy is possible */
+      /* Check if load dependency is possible */
       if (sregs->simtime <= sregs->ildtime)
 	ldep = (((op3 & 0x38) != 0x28) && ((op3 & 0x3e) != 0x34)
 		&& (sregs->ildreg != 0));
@@ -1710,7 +1710,7 @@ fpexec (uint32 op3, uint32 rd, uint32 rs1, uint32 rs2, struct pstate *sregs)
 
   sregs->finst++;
 
-  sregs->frs1 = rs1;		/* Store src and dst for dependecy check */
+  sregs->frs1 = rs1;		/* Store src and dst for dependency check */
   sregs->frs2 = rs2;
   sregs->frd = rd;
 
@@ -2279,7 +2279,7 @@ sparc_set_rega (struct pstate *sregs, char *reg, uint32 rval)
       printf ("%s = %d (0x%08x)\n", reg, rval, rval);
       break;
     case 1:
-      printf ("no such regiser: %s\n", reg);
+      printf ("no such register: %s\n", reg);
       break;
     case 2:
       printf ("cannot set g0\n");

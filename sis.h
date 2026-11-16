@@ -136,7 +136,7 @@ struct pstate
   uint64 pwdstart;		/* Start of power-down mode */
   uint64 nstore;		/* Number of store instructions */
   uint64 nload;			/* Number of load instructions */
-  uint64 nannul;		/* Number of annuled instructions */
+  uint64 nannul;		/* Number of annulled instructions */
   uint64 nbranch;		/* Number of branch instructions */
   uint32 ildreg;		/* Destination of last load instruction */
   uint64 ildtime;		/* Last time point for load dependency */
