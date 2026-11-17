@@ -1677,6 +1677,10 @@ sparc_dispatch_instruction (struct pstate *sregs)
 #define FsTOi  0xD1
 #define FsTOd  0xC9
 
+/* An invalid operation of the GRFPU delivers QNaN_GEN, see GRIP 56.2.7. */
+#define GRFPU_QNAN_GEN_S 0x7fff0000
+#define GRFPU_QNAN_GEN_D UINT64_C (0x7fffe00000000000)
+
 /* This routine should return the accrued exceptions */
 static int
 sparc_get_accex ()
@@ -1939,24 +1943,31 @@ fpexec (uint32 op3, uint32 rd, uint32 rs1, uint32 rs2, struct pstate *sregs)
     case FSQRTs:
       if (sregs->fs[rs2] < 0.0)
 	{
-	  sregs->fpstate = FP_EXC_PE;
-	  sregs->fsr = (sregs->fsr & ~FSR_TT) | FP_IEEE;
-	  sregs->fsr = (sregs->fsr & 0x1f) | 0x10;
-	  break;
+	  /* The common path raises fp_exception only if TEM enables NV. A
+	     trapping operation leaves the destination register unchanged. */
+	  fcmpexc = 0x10;
+	  if (((sregs->fsr >> 23) & 0x10) == 0)
+	    sregs->fsi[rd] = GRFPU_QNAN_GEN_S;
 	}
-      sregs->fs[rd] = sqrtf (sregs->fs[rs2]);
+      else
+	sregs->fs[rd] = sqrtf (sregs->fs[rs2]);
       sregs->ftime += T_FSQRTs;
       sregs->frs1 = 32; /* rs1 ignored */
       break;
     case FSQRTd:
       if (sregs->fd[rs2 >> 1] < 0.0)
 	{
-	  sregs->fpstate = FP_EXC_PE;
-	  sregs->fsr = (sregs->fsr & ~FSR_TT) | FP_IEEE;
-	  sregs->fsr = (sregs->fsr & 0x1f) | 0x10;
-	  break;
+	  /* See FSQRTs. */
+	  fcmpexc = 0x10;
+	  if (((sregs->fsr >> 23) & 0x10) == 0)
+	    {
+	      uint64 qnan = GRFPU_QNAN_GEN_D;
+
+	      memcpy (&sregs->fd[rd >> 1], &qnan, sizeof (qnan));
+	    }
 	}
-      sregs->fd[rd >> 1] = sqrt (sregs->fd[rs2 >> 1]);
+      else
+	sregs->fd[rd >> 1] = sqrt (sregs->fd[rs2 >> 1]);
       sregs->ftime += T_FSQRTd;
       sregs->frs1 = 32; /* rs1 ignored */
       break;
