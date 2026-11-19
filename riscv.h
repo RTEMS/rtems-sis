@@ -17,6 +17,9 @@
    You should have received a copy of the GNU General Public License
    along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
 
+#ifndef RISCV_H
+#define RISCV_H
+
 // #include "opcode/riscv.h"
 
 #include "config.h"
@@ -216,3 +219,5 @@
 #define EXTRACT_UJTYPE_IMM(x)                                                 \
   ((RV_X (x, 21, 10) << 1) | (RV_X (x, 20, 1) << 11) |                        \
    (RV_X (x, 12, 8) << 12) | (RV_IMM_SIGN (x) << 20))
+
+#endif /* RISCV_H */

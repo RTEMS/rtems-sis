@@ -14,6 +14,9 @@
    You should have received a copy of the GNU General Public License
    along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
 
+#ifndef SIS_H
+#define SIS_H
+
 #include "config.h"
 #include <stdint.h>
 
@@ -440,3 +443,5 @@ extern int sis_tap_write (unsigned char *buffer, int len);
 #define T_FiTOd	 6
 #define T_FsTOi	 6
 #define T_FsTOd	 2
+
+#endif /* SIS_H */

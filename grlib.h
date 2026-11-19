@@ -19,6 +19,9 @@
  *
  */
 
+#ifndef GRLIB_H
+#define GRLIB_H
+
 /* Definitions for AMBA PNP in Gaisler Research GRLIB SOC */
 
 /* Vendors */
@@ -108,3 +111,5 @@ extern void apbuart_close_port (void);
 extern void apbuart_flush (void);
 extern const struct grlib_ipcore gptimer, irqmp, apbuart, apbmst, dsu, greth,
     l2c, leon3s, srctrl, ns16550, clint, plic, sdctrl, s5test;
+
+#endif /* GRLIB_H */

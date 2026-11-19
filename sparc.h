@@ -17,6 +17,9 @@
    You should have received a copy of the GNU General Public License
    along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
 
+#ifndef SPARC_H
+#define SPARC_H
+
 #include "config.h"
 #include "sis.h"
 
@@ -210,3 +213,5 @@
 
 /* # of cycles overhead when a trap is taken */
 #define TRAP_C 3
+
+#endif /* SPARC_H */
